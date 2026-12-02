@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ラックラック FAQ 接客トレーニング＆問題サイト</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-badge">FAQ TRAINING</span>
+          <div class="brand-text">
+            <h1>ラックラック 接客FAQ 問題サイト</h1>
+            <p class="subtitle">お客様からよくある質問・応対マニュアル 確認テスト＆文字起こし</p>
+          </div>
+        </div>
+        <nav class="main-nav" aria-label="メインナビゲーション">
+          <button class="nav-btn active" data-view="quiz">問題に挑戦</button>
+          <button class="nav-btn" data-view="cards">ロールプレイカード</button>
+          <button class="nav-btn" data-view="manual">文字起こしマニュアル</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- クイズ画面 -->
+      <section id="view-quiz" class="view active">
+        <!-- スタート画面 -->
+        <div id="quiz-setup" class="card setup-card">
+          <div class="setup-header">
+            <div>
+              <h2>出題設定</h2>
+              <p class="muted">カテゴリや出題形式を選んでスタートできます（選択肢は毎回シャッフルされます）</p>
+            </div>
+            <div class="stats-pill" id="overall-stats">
+              <span>累計正答率: <strong id="stat-accuracy">--%</strong></span>
+              <span class="divider">|</span>
+              <span>要復習: <strong id="stat-wrong-count">0</strong>問</span>
+            </div>
+          </div>
+
+          <div class="setup-grid">
+            <div class="field-group">
+              <label for="quiz-category">カテゴリ</label>
+              <select id="quiz-category">
+                <option value="all">すべて（全25問）</option>
+                <option value="basic">基本応対メモ</option>
+                <option value="sec1">顧客応対① ラックラックの説明</option>
+                <option value="sec2">顧客応対② 商品説明</option>
+                <option value="sec3">顧客応対③ オペレーション</option>
+                <option value="wrong">間違えた問題のみ復習</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="quiz-count">出題数</label>
+              <select id="quiz-count">
+                <option value="5">5問（サクッと）</option>
+                <option value="10" selected>10問（標準）</option>
+                <option value="15">15問（しっかり）</option>
+                <option value="all">該当する全問</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="quiz-order">出題順</label>
+              <select id="quiz-order">
+                <option value="shuffle" selected>ランダム</option>
+                <option value="sequential">マニュアル順</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="category-progress-list" id="category-progress-list"></div>
+
+          <div class="setup-actions">
+            <button id="start-quiz-btn" class="btn btn-primary btn-lg">テストを開始する</button>
+            <button id="reset-progress-btn" class="btn btn-ghost">学習履歴をリセット</button>
+          </div>
+        </div>
+
+        <!-- 回答中画面 -->
+        <div id="quiz-play" class="hidden">
+          <div class="quiz-topbar">
+            <div class="progress-info">
+              <span id="quiz-progress-text">第 1 問 / 10 問</span>
+              <span class="score-live" id="quiz-score-live">正解: 0</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="quiz-progress-bar"></div>
+            </div>
+          </div>
+
+          <div class="card question-card">
+            <div class="question-meta">
+              <span class="badge badge-cat" id="q-cat-badge">カテゴリ</span>
+              <span class="badge badge-type" id="q-type-badge">4択</span>
+              <span class="badge badge-wrong-flag hidden" id="q-wrong-flag">前回の要復習</span>
+            </div>
+
+            <h2 class="question-text" id="q-text">問題文</h2>
+
+            <div class="choices-list" id="choices-list"></div>
+
+            <div id="feedback-box" class="feedback-box hidden">
+              <div class="feedback-header" id="feedback-header"></div>
+              <p class="feedback-explanation" id="feedback-explanation"></p>
+              <blockquote class="feedback-quote" id="feedback-quote"></blockquote>
+              <div class="feedback-actions">
+                <button id="next-question-btn" class="btn btn-primary">次の問題へ →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="play-footer">
+            <button id="quit-quiz-btn" class="btn btn-ghost btn-sm">設定画面に戻る</button>
+            <span class="shortcut-hint">ショートカット: [1]〜[4]で選択 / [Enter]で次へ</span>
+          </div>
+        </div>
+
+        <!-- 結果画面 -->
+        <div id="quiz-result" class="card result-card hidden">
+          <div class="result-hero">
+            <p class="result-label">テスト結果</p>
+            <div class="result-score-circle">
+              <span id="result-score-num">0</span>
+              <span class="result-score-total" id="result-score-total">/ 10</span>
+            </div>
+            <p class="result-message" id="result-message"></p>
+          </div>
+
+          <div class="result-breakdown" id="result-breakdown"></div>
+
+          <div class="result-review-list" id="result-review-list"></div>
+
+          <div class="result-actions">
+            <button id="retry-wrong-btn" class="btn btn-secondary hidden">間違えた問題だけ解き直す</button>
+            <button id="retry-same-btn" class="btn btn-primary">もう一度挑戦する</button>
+            <button id="back-to-setup-btn" class="btn btn-ghost">設定画面に戻る</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ロールプレイカード画面 -->
+      <section id="view-cards" class="view">
+        <div class="card toolbar-card">
+          <div class="toolbar-row">
+            <div>
+              <h2>接客ロールプレイカード</h2>
+              <p class="muted">お客様の質問を見て回答を思い浮かべてから、カードをクリックして模範回答を確認できます</p>
+            </div>
+            <div class="toolbar-controls">
+              <select id="cards-category-filter">
+                <option value="all">すべて表示</option>
+                <option value="basic">基本応対メモ</option>
+                <option value="sec1">顧客応対① ラックラックの説明</option>
+                <option value="sec2">顧客応対② 商品説明</option>
+                <option value="sec3">顧客応対③ オペレーション</option>
+                <option value="unmastered">未習得のみ</option>
+              </select>
+              <span class="cards-counter" id="cards-counter">1 / 20</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flashcard-stage">
+          <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="カードをめくる">
+            <div class="flashcard-face flashcard-front">
+              <div class="fc-meta">
+                <span class="badge badge-cat" id="fc-cat-badge">カテゴリ</span>
+                <span class="fc-status-badge" id="fc-status-badge">未チェック</span>
+              </div>
+              <p class="fc-prompt-label">お客様からの質問・シーン</p>
+              <h3 class="fc-question" id="fc-question">質問</h3>
+              <p class="fc-hint">クリックまたは Space キーで回答を表示</p>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <div class="fc-meta">
+                <span class="badge badge-cat" id="fc-cat-badge-back">カテゴリ</span>
+                <span class="fc-answer-tag">模範応対・ルール</span>
+              </div>
+              <div class="fc-answer" id="fc-answer"></div>
+              <p class="fc-hint">クリックで表に戻る</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flashcard-controls">
+          <button id="fc-prev-btn" class="btn btn-ghost">← 前のカード</button>
+          <div class="fc-mark-group">
+            <button id="fc-review-btn" class="btn btn-outline-warn">要復習にする</button>
+            <button id="fc-master-btn" class="btn btn-outline-ok">✓ 覚えた</button>
+          </div>
+          <button id="fc-next-btn" class="btn btn-primary">次のカード →</button>
+        </div>
+      </section>
+
+      <!-- 文字起こしマニュアル画面 -->
+      <section id="view-manual" class="view">
+        <div class="card toolbar-card">
+          <div class="toolbar-row">
+            <div>
+              <h2>FAQ 文字起こしマニュアル</h2>
+              <p class="muted">配布資料「FAQ－お客様からよくある質問－」の全文文字起こしです</p>
+            </div>
+            <div class="search-box">
+              <input type="search" id="manual-search" placeholder="キーワード検索（例：返品、値札、訳あり、23コード）" />
+            </div>
+          </div>
+        </div>
+
+        <div id="manual-content" class="manual-sections"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
